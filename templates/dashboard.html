@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FactoryGuard 4.0 — Manufacturing Renaissance</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #131b30;
+      --panel-2: #19243f;
+      --border: #253459;
+      --text: #e6edf8;
+      --muted: #93a4c7;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --crit: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #162244 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 24px;
+      background: rgba(19, 27, 48, 0.9);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+    .brand h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.4px; }
+    .brand small { color: var(--muted); font-size: 0.8rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .pill.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .pill.warn { border-color: rgba(245, 158, 11, 0.5); color: #fcd34d; }
+    .pill.crit { border-color: rgba(239, 68, 68, 0.6); color: #fca5a5; background: rgba(127, 29, 29, 0.4); }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 18px 20px 32px;
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .video-wrap {
+      position: relative;
+      background: #060913;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 4 / 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .video-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    button, label.btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover, label.btn:hover { border-color: var(--accent); }
+    button.active { background: #0284c7; border-color: #38bdf8; }
+    button.danger { background: #7f1d1d; border-color: #ef4444; color: #fee2e2; }
+    input[type="file"] { display: none; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi .label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; }
+    .kpi .val { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+
+    .toggles {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.82rem;
+    }
+    .models-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .model-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+    .model-row.primary {
+      border-left: 3px solid var(--accent);
+    }
+    .model-row code { color: #7dd3fc; font-size: 0.76rem; }
+    .cobot-wrap {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 12px;
+      align-items: center;
+    }
+    canvas#cobotCanvas {
+      width: 180px;
+      height: 150px;
+      background: #080d1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .alerts {
+      max-height: 220px;
+      overflow-y: auto;
+      display: grid;
+      gap: 6px;
+    }
+    .alert-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      background: var(--panel-2);
+      border-left: 3px solid var(--accent);
+    }
+    .alert-item.CRITICAL { border-left-color: var(--crit); background: rgba(127, 29, 29, 0.25); }
+    .alert-item.WARNING { border-left-color: var(--warn); background: rgba(120, 53, 15, 0.25); }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>FactoryGuard 4.0 — Manufacturing Renaissance</h1>
+      <small>Team Crazy_Tech · Industry 4.0 · Robotics · Computer Vision QA · Supply Chain</small>
+    </div>
+    <div class="pill-row">
+      <span id="cobotPill" class="pill ok">COBOT: AUTONOMOUS_RUN</span>
+      <span id="gatePill" class="pill ok">SUPPLY GATE: RELEASED</span>
+      <span id="fpsPill" class="pill">0.0 FPS</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section style="display:grid; gap:16px;">
+      <div class="card">
+        <h2>
+          <span>Live Multi-Model Inspection Feed</span>
+          <span id="sourceLabel" class="muted">Demo Sequence</span>
+        </h2>
+        <div class="video-wrap">
+          <img id="streamImg" src="/video_feed" alt="FactoryGuard Stream" />
+        </div>
+        <div class="toolbar">
+          <button id="btnDemo" class="active" onclick="setSource('demo')">Demo Frames (Images/)</button>
+          <button id="btnWebcam" onclick="setSource('webcam')">Live Webcam</button>
+          <label class="btn" for="uploadInput">Upload Test Image</label>
+          <input id="uploadInput" type="file" accept="image/*" onchange="uploadImage(this)" />
+          <button id="btnEstop" class="danger" onclick="toggleEstop()">Manual E-STOP</button>
+          <button onclick="resetSession()">Reset KPIs</button>
+          <a href="/api/report" style="text-decoration:none;"><button type="button">Export JSON Audit</button></a>
+        </div>
+        <div id="statusNote" class="muted" style="margin-top:8px;"></div>
+      </div>
+
+      <div class="card">
+        <h2><span>Core Safety &amp; Quality Models</span><span class="muted">detect_fall.py · Eatingfood.pt · smoking-nosmoking.pt</span></h2>
+        <div class="toggles">
+          <label class="toggle-item"><span>[Core 1] Pose Fall &amp; Ergonomics</span><input type="checkbox" id="enable_pose" checked onchange="pushConfig()" /></label>
+          <label class="toggle-item"><span>[Core 2] Cleanroom Food / Drink</span><input type="checkbox" id="enable_cleanroom" checked onchange="pushConfig()" /></label>
+          <label class="toggle-item"><span>[Core 3] Hazmat Smoking Classifier</span><input type="checkbox" id="enable_smoking" checked onchange="pushConfig()" /></label>
+          <label class="toggle-item"><span>Mobile / Object Distraction</span><input type="checkbox" id="enable_object" checked onchange="pushConfig()" /></label>
+          <label class="toggle-item"><span>Touchless Robotics Hand HMI</span><input type="checkbox" id="enable_hand_hmi" checked onchange="pushConfig()" /></label>
+          <label class="toggle-item"><span>Show Hand Landmarks</span><input type="checkbox" id="draw_hand_mesh" checked onchange="pushConfig()" /></label>
+        </div>
+        <div id="modelsList" class="models-list"></div>
+      </div>
+    </section>
+
+    <section style="display:grid; gap:16px;">
+      <div class="card">
+        <h2><span>Industry 4.0 &amp; Supply Chain KPIs</span><span id="ergoBadge" class="muted">Ergo: LOW</span></h2>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="label">OEE</div><div class="val" id="kpiOee">98.5%</div></div>
+          <div class="kpi"><div class="label">Safety Score</div><div class="val" id="kpiSafety">100</div></div>
+          <div class="kpi"><div class="label">Batch Quality</div><div class="val" id="kpiQuality">100%</div></div>
+          <div class="kpi"><div class="label">Spine Angle</div><div class="val" id="kpiAngle">0.0°</div></div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:0;">
+          <div class="kpi"><div class="label">Falls</div><div class="val" id="cntFalls">0</div></div>
+          <div class="kpi"><div class="label">Ergo Strain</div><div class="val" id="cntStrain">0</div></div>
+          <div class="kpi"><div class="label">Food / Drink</div><div class="val" id="cntFood">0</div></div>
+          <div class="kpi"><div class="label">Smoke / Phone</div><div class="val" id="cntSmokePhone">0 / 0</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>Robotics Cell Digital Twin (Touchless HMI)</span><span id="handsLabel" class="muted">0 Hands</span></h2>
+        <div class="cobot-wrap">
+          <canvas id="cobotCanvas" width="180" height="150"></canvas>
+          <div style="display:grid; gap:6px; font-size:0.84rem;">
+            <div>Target X / Y: <strong id="cobotXY">300.0 / 250.0 mm</strong></div>
+            <div>Gripper Aperture: <strong id="cobotGrip">100.0%</strong></div>
+            <div>Smoking Confidence: <strong id="smokeProb">0% / 100% safe</strong></div>
+            <div class="muted">Show hand to teleoperate cobot XY &amp; pinch-control gripper; make a closed fist to engage touchless E-STOP.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2><span>Compliance &amp; Predictive Alert Feed</span><span class="muted" id="frameCount">0 frames</span></h2>
+        <div id="alertsBox" class="alerts">
+          <div class="muted">No incidents recorded yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let manualEstop = false;
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body || {})
+      });
+      return res.json();
+    }
+
+    async function setSource(mode) {
+      const res = await postJson("/api/source", { mode });
+      document.getElementById("btnDemo").classList.toggle("active", res.source_mode === "demo");
+      document.getElementById("btnWebcam").classList.toggle("active", res.source_mode === "webcam");
+      document.getElementById("statusNote").textContent = res.note || "";
+    }
+
+    function uploadImage(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        await postJson("/api/upload", { filename: file.name, image_base64: reader.result });
+        document.getElementById("btnDemo").classList.remove("active");
+        document.getElementById("btnWebcam").classList.remove("active");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function pushConfig() {
+      const ids = ["enable_pose", "enable_cleanroom", "enable_smoking", "enable_object", "enable_hand_hmi", "draw_hand_mesh"];
+      const payload = {};
+      for (const id of ids) payload[id] = document.getElementById(id).checked;
+      await postJson("/api/config", payload);
+    }
+
+    async function toggleEstop() {
+      manualEstop = !manualEstop;
+      await postJson("/api/config", { manual_estop: manualEstop });
+    }
+
+    async function resetSession() {
+      manualEstop = false;
+      await postJson("/api/reset", {});
+    }
+
+    function drawCobot(xMm, yMm, gripPct, state) {
+      const c = document.getElementById("cobotCanvas");
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let x = 20; x < c.width; x += 20) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+      }
+      for (let y = 20; y < c.height; y += 20) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
+      }
+      const baseX = 90, baseY = 135;
+      const tx = Math.max(18, Math.min(162, (xMm / 600) * 160 + 10));
+      const ty = Math.max(16, Math.min(125, 130 - (yMm / 500) * 115));
+      const elbowX = (baseX + tx) / 2 + (tx > baseX ? -18 : 18);
+      const elbowY = (baseY + ty) / 2 - 14;
+
+      const color = state === "SAFETY_E_STOP" ? "#ef4444" : (state === "TELEOP_ACTIVE" ? "#38bdf8" : "#22c55e");
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(elbowX, elbowY); ctx.lineTo(tx, ty); ctx.stroke();
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath(); ctx.arc(baseX, baseY, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(elbowX, elbowY, 4, 0, Math.PI * 2); ctx.fill();
+
+      const gap = 3 + (gripPct / 100) * 9;
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(tx - gap, ty - 6); ctx.lineTo(tx - gap, ty + 4);
+      ctx.moveTo(tx + gap, ty - 6); ctx.lineTo(tx + gap, ty + 4);
+      ctx.stroke();
+    }
+
+    async function refreshTelemetry() {
+      try {
+        const res = await fetch("/api/telemetry");
+        const t = await res.json();
+
+        manualEstop = Boolean(t.manual_estop);
+        document.getElementById("btnEstop").textContent = manualEstop ? "Release E-STOP" : "Manual E-STOP";
+
+        const cobotPill = document.getElementById("cobotPill");
+        cobotPill.textContent = `COBOT: ${t.cobot_state}`;
+        cobotPill.className = "pill " + (t.cobot_state === "SAFETY_E_STOP" ? "crit" : (t.cobot_state === "TELEOP_ACTIVE" ? "warn" : "ok"));
+
+        const gatePill = document.getElementById("gatePill");
+        gatePill.textContent = `SUPPLY GATE: ${t.supply_chain_gate}`;
+        gatePill.className = "pill " + (t.supply_chain_gate === "QUARANTINE_STOP" ? "crit" : (t.supply_chain_gate === "QA_HOLD" ? "warn" : "ok"));
+
+        document.getElementById("fpsPill").textContent = `${t.fps} FPS`;
+        document.getElementById("sourceLabel").textContent = t.source_name || "";
+        if (t.status_note) document.getElementById("statusNote").textContent = t.status_note;
+
+        document.getElementById("kpiOee").textContent = `${t.oee_pct}%`;
+        document.getElementById("kpiSafety").textContent = `${t.safety_score}`;
+        document.getElementById("kpiQuality").textContent = `${t.batch_quality_pct}%`;
+        document.getElementById("kpiAngle").textContent = `${t.max_spine_angle}°`;
+        document.getElementById("ergoBadge").textContent = `Ergo: ${t.ergonomic_risk}`;
+
+        const c = t.counts || {};
+        document.getElementById("cntFalls").textContent = c.falls ?? 0;
+        document.getElementById("cntStrain").textContent = c.ergonomic_strains ?? 0;
+        document.getElementById("cntFood").textContent = c.cleanroom_violations ?? 0;
+        document.getElementById("cntSmokePhone").textContent = `${c.smoking_alerts ?? 0} / ${c.phone_distractions ?? 0}`;
+        document.getElementById("frameCount").textContent = `${c.frames ?? 0} frames`;
+
+        document.getElementById("handsLabel").textContent = `${t.hands_detected} Hand(s)`;
+        document.getElementById("cobotXY").textContent = `${t.cobot_x_mm} / ${t.cobot_y_mm} mm`;
+        document.getElementById("cobotGrip").textContent = `${t.gripper_pct}%`;
+        document.getElementById("smokeProb").textContent =
+          `${Math.round((t.smoking_confidence || 0) * 100)}% smoke / ${Math.round((t.notsmoking_confidence || 0) * 100)}% safe`;
+        drawCobot(t.cobot_x_mm, t.cobot_y_mm, t.gripper_pct, t.cobot_state);
+
+        const m = t.models_loaded || {};
+        const modelRows = [
+          [true, "Core 1: Fall &amp; Ergonomics (detect_fall.py)", m.pose_fall, t.fall_detected ? "FALL ALERT" : `${t.ergonomic_risk} (${t.max_spine_angle}°)`],
+          [true, "Core 2: Cleanroom Food / Drink QA", m.cleanroom_food, t.cleanroom_violation ? `VIOLATION (${t.food_count}F/${t.drink_count}D)` : `CLEAR (${t.people_count} worker)`],
+          [true, "Core 3: Fire / Hazmat Smoking Classifier", m.hazmat_smoking, t.smoking_violation ? "SMOKING HAZARD" : `SAFE (${Math.round((t.notsmoking_confidence||0)*100)}%)`],
+          [false, "Distraction &amp; Asset Detection (object.py)", m.object_distraction, t.phone_distraction ? "PHONE DETECTED" : "CLEAR"],
+          [false, "Touchless Robotics Hand HMI", m.robotics_hand_hmi, t.fist_estop ? "FIST E-STOP" : `${t.hands_detected} hand(s)`]
+        ];
+        document.getElementById("modelsList").innerHTML = modelRows.map(([primary, title, file, state]) =>
+          `<div class="model-row ${primary ? 'primary' : ''}"><span>${title}<br><code>${file || "-"}</code></span><strong>${state}</strong></div>`
+        ).join("");
+
+        const alerts = t.recent_alerts || [];
+        document.getElementById("alertsBox").innerHTML = alerts.length
+          ? alerts.map(a => `<div class="alert-item ${a.severity}"><strong>[${a.timestamp}] ${a.module}</strong> — ${a.message}</div>`).join("")
+          : '<div class="muted">No incidents recorded yet.</div>';
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    setInterval(refreshTelemetry, 500);
+    refreshTelemetry();
+  </script>
+</body>
+</html>

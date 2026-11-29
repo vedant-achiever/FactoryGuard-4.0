@@ -1,0 +1,35 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+.env.*
+
+# Models & training artifacts
+runs/
+*.pth
+*.onnx
+*.task
+mobileclip2_b.ts
+
+# Datasets & caches
+datasets normal/
+merged-dataset/
+*.cache
+*.zip
+
+# Media
+*.mp4
